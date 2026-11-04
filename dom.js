@@ -49,18 +49,32 @@ function getAuthor(post) {
  * shows it collapsed behind "…more", so nothing needs expanding.
  */
 function getPostText(post) {
-  const boxes = Array.from(post.querySelectorAll(SEL.textBox));
-  if (!boxes.length) return '';
+  return (getBodyBox(post)?.textContent || '').trim();
+}
 
+function getBodyBox(post) {
   let best = null;
   let bestDepth = Infinity;
-  for (const box of boxes) {
+  for (const box of post.querySelectorAll(SEL.textBox)) {
     let depth = 0;
     let node = box;
     while (node && node !== post) { depth++; node = node.parentElement; }
     if (depth < bestDepth) { bestDepth = depth; best = box; }
   }
-  return (best?.textContent || '').trim();
+  return best;
+}
+
+/**
+ * True when something other than Slop Filter is hiding the post body, which in
+ * practice means an ad blocker. Only meaningful while the post isn't collapsed,
+ * since collapsing hides the body too. Asks for rendered state rather than
+ * looking for blocker fingerprints: their markers are random per install, and
+ * naming the extension would need the `management` permission.
+ */
+function isBodyHidden(post) {
+  return getBodyBox(post)?.checkVisibility?.({
+    visibilityProperty: true, opacityProperty: true,
+  }) === false;
 }
 
 /**
@@ -152,7 +166,7 @@ const isBoosted = post => _adLabel(post) === 'boosted';
 // Node: module.exports. Browser: the shared SlopFilter namespace, since content
 // scripts share one scope and top-level names would collide.
 Object.assign(typeof module !== 'undefined' ? module.exports : (globalThis.SlopFilter ||= {}), {
-  SEL, getPosts, getAuthor, getPostText,
+  SEL, getPosts, getAuthor, getPostText, isBodyHidden,
   getSocialProof, whenFeedReady,
   isPromoted, isBoosted,
 });

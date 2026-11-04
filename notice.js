@@ -97,6 +97,7 @@ const NOTICE_CSS = `
 .why .tx { flex:1; display:list-item; list-style:disc; margin-left:16px; }
 .why .tx::marker { color:#B0281A; }
 .why .dim { color:rgba(0,0,0,.5); }
+.why .blocked { margin:0 0 6px; }
 .q {
   font-family:"SF Mono",ui-monospace,Menlo,monospace;
   font-size:12.5px; color:#B0281A;
@@ -225,7 +226,7 @@ function card(title) {
  * stepper changes settings, which re-judges the feed).
  */
 /** @param {{ [k: string]: any, onAction?: (action: string, payload?: any) => void }} opts */
-function buildNotice({ matches, author, collapsed = true, showHint = false,
+function buildNotice({ matches, author, collapsed = true, bodyHidden = false, showHint = false,
   openKey = null, openFocus = null, twitch = false, onAction = () => {} }) {
   const host = document.createElement('div');
   host.dataset.sfNotice = 'true';
@@ -427,6 +428,11 @@ function buildNotice({ matches, author, collapsed = true, showHint = false,
     const detail = mkEl('div', 'detail');
     const inner = mkEl('div', 'inner');
     const why = mkEl('div', 'why');
+    if (bodyHidden) {
+      const note = mkEl('p', 'blocked', 'Another extension, like an ad blocker, is hiding this post.');
+      note.dataset.blocked = 'true';
+      why.appendChild(note);
+    }
     const ul = document.createElement('ul');
     const done = new Set();
     for (const m of matches) {

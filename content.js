@@ -140,6 +140,7 @@ function renderNotice(post, matches, author, collapsed) {
     matches,
     author,
     collapsed,
+    bodyHidden: !collapsed && sf.isBodyHidden(post),
     showHint,
     openKey: mine?.key ?? null,
     openFocus: mine?.focus ?? null,
