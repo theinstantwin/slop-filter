@@ -14,6 +14,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/slop-filter-for-linkedin/ambkcaknibgheeoallamnljjmofjmlpd"><img src="https://img.shields.io/chrome-web-store/v/ambkcaknibgheeoallamnljjmofjmlpd?label=chrome%20web%20store&style=flat" alt="Chrome Web Store version"></a>
   <a href="https://addons.mozilla.org/firefox/addon/slop-filter-for-linkedin/"><img src="https://img.shields.io/amo/v/slop-filter-for-linkedin?label=firefox%20add-ons&style=flat" alt="Firefox Add-ons version"></a>
+  <a href="https://github.com/theinstantwin/slop-filter/releases/latest"><img src="https://img.shields.io/github/v/release/theinstantwin/slop-filter?label=release&style=flat" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/theinstantwin/slop-filter?style=flat" alt="License"></a>
 </p>
 
@@ -22,6 +23,7 @@
   <a href="https://addons.mozilla.org/firefox/addon/slop-filter-for-linkedin/">Add to Firefox</a> ·
   <a href="https://mattdesiena.com/software/slop-filter/">Website</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
+  <a href="https://github.com/theinstantwin/slop-filter/releases">Changelog</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
