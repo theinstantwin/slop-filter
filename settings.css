@@ -81,7 +81,7 @@ body {
 .opt-nav {
   background: var(--bg-subtle);
   border-right: 1px solid var(--border);
-  padding: 18px 10px;
+  padding: 18px 10px 14px; /* bottom matches .credit, so the version lines up with it */
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -107,7 +107,7 @@ body {
 }
 .opt-nav button.navitem:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-.nav-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+.nav-foot { margin-top: auto; }
 .ver { padding: 6px 9px 0; margin: 0; font-family: var(--mono); font-size: var(--fs-small); color: var(--text-3); }
 .saved {
   padding: 6px 9px 0; margin: 0; font-size: var(--fs-small); color: var(--accent);
@@ -115,10 +115,10 @@ body {
 }
 .saved.on { opacity: 1; }
 
-.opt-main { padding: 28px 32px 60px; min-width: 0; }
+.opt-main { display: flex; flex-direction: column; padding: 28px 32px 0; min-width: 0; }
 .opt-main h2 { margin: 0 0 4px; font-size: var(--fs-title); font-weight: 600; line-height: 1.3; letter-spacing: -0.012em; }
 .opt-main .sub { margin: 0 0 20px; font-size: var(--fs-body); color: var(--text-2); max-width: 640px; line-height: 1.5; }
-.panel { display: none; }
+.panel { display: none; padding-bottom: 60px; }
 .panel.on { display: block; }
 
 /* Groups within a panel (Paid posts, Labs, Muted, Trusted). */
@@ -151,6 +151,22 @@ input[type=text]:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
+/* ---- credit bar: margin auto keeps it at the window's bottom on short panels ---- */
+.credit {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px;
+  margin: auto -32px 0; padding: 14px 32px;
+  background: var(--bg-subtle); border-top: 1px solid var(--border);
+  font-size: var(--fs-small); color: var(--text-3);
+}
+.credit-links { display: flex; gap: 8px; }
+.pipe { color: var(--border-strong); }
+.credit a {
+  color: var(--text-2);
+  text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px;
+}
+.credit a:hover { color: var(--text); text-decoration-color: currentColor; }
+.credit a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
 /* ---- filter level: same control as the popup ---- */
 .level { margin: 16px 0 28px; }
 .level h3 { margin: 0 0 8px; font-size: var(--fs-group); font-weight: 600; }
@@ -160,16 +176,17 @@ input[type=text]:focus-visible, textarea:focus-visible, select:focus-visible {
   position: relative; display: flex; max-width: 360px; padding: 3px;
   background: var(--bg-sink); border-radius: 8px;
 }
+.seg:has(.seg-opt:nth-child(4):not([hidden])) { --n: 4; }
 .seg:has(.seg-opt:nth-child(2) input:checked) { --i: 1; }
 .seg:has(.seg-opt:nth-child(3) input:checked) { --i: 2; }
+.seg:has(.seg-opt:nth-child(4) input:checked) { --i: 3; }
 .seg::before {
   content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px;
   width: calc((100% - 6px) / var(--n)); border-radius: 6px;
   background: var(--seg-on); box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
   transform: translateX(calc(100% * var(--i)));
 }
-.seg:not(:has(input:checked))::before { opacity: 0; }
-.ready .seg::before { transition: transform .2s var(--ease), opacity .15s; }
+.ready .seg::before { transition: transform .2s var(--ease), width .2s var(--ease); }
 .seg-opt { flex: 1; position: relative; }
 .seg-opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .seg-opt span {
@@ -178,13 +195,6 @@ input[type=text]:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 .seg-opt input:checked + span { color: var(--accent); }
 .seg-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
-.linkbtn {
-  margin-left: 6px; padding: 0; border: 0; background: none; cursor: pointer;
-  font: 600 var(--fs-small) var(--sans); color: var(--accent);
-}
-.linkbtn:hover { text-decoration: underline; }
-.linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-
 /* ---- top add row: one field, category picked from a dropdown ---- */
 .addrow {
   display: flex; gap: 8px; align-items: center;
@@ -612,9 +622,10 @@ input[type=text].ghost-input {
   .opt-nav button.navitem { width: auto; white-space: nowrap; }
   .opt-nav { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px; border-right: 0; border-bottom: 1px solid var(--border); }
   .opt-brand { padding: 0 8px 0 4px; }
-  .nav-foot { margin-top: 0; padding-top: 0; border-top: 0; margin-left: auto; }
+  .nav-foot { margin-top: 0; margin-left: auto; }
   .ver { display: none; }
-  .opt-main { padding: 22px 18px 50px; }
+  .opt-main { padding: 22px 18px 0; }
+  .credit { margin: auto -18px 0; padding: 14px 18px; }
 }
 
 @media (max-width: 560px) {

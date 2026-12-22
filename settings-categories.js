@@ -480,12 +480,12 @@ function runTry(doc) {
   }
 }
 
-/** Selects the level the switches add up to; nothing is selected for a custom mix. */
+/** Selects the level the switches add up to; Custom shows only once the reader has a mix. */
 function renderLevel(doc) {
   const level = st.levelOf(st.settings);
   doc.querySelectorAll('input[name="level"]').forEach(r => { r.checked = r.value === level; });
   doc.getElementById('level-hint').textContent = st.LEVELS[level]?.hint || st.CUSTOM_HINT;
-  doc.getElementById('level-back').hidden = level === 'custom' || !st.settings.customMix;
+  doc.getElementById('level-custom').hidden = level !== 'custom' && !st.settings.customMix;
 }
 
 function syncCount(row, cat) {
@@ -506,18 +506,12 @@ function syncSwitches(doc) {
 }
 
 function wireLevel(doc) {
-  const change = async next => {
-    st.settings = next;
+  doc.querySelectorAll('input[name="level"]').forEach(r => r.addEventListener('change', async () => {
+    st.settings = st.applyLevel(st.settings, r.value);
     syncSwitches(doc);
     await st.persist();
     runTry(doc);
-  };
-  doc.querySelectorAll('input[name="level"]').forEach(r =>
-    r.addEventListener('change', () => change(st.applyLevel(st.settings, r.value))));
-  doc.getElementById('level-back').addEventListener('click', () => {
-    change(st.restoreMix(st.settings));
-    doc.querySelector('input[name="level"]').focus(); // the clicked button is now hidden
-  });
+  }));
 }
 
 function wireCategoriesPanel(doc) {

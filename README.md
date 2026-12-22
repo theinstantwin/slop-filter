@@ -31,11 +31,12 @@
 
 - **Folds away the slop.** Flagged posts collapse, or stay visible with a notice. You choose.
 - **Shows its work.** Open a flagged post to see exactly why it was caught, with a link to that rule in Settings.
+- **Filter Sensitivity.** Pick Light, Balanced or Strict, or build your own mix.
 - **Yours to tune.** Edit any phrase, build your own categories, and choose whose posts always come through.
 - **Pause anytime.** One switch in the toolbar popup turns the filter off and back on. The pig goes to sleep while it's paused.
 - **Nothing leaves your browser.** No account, no tracking, no AI, no server.
 
-![A flagged post opened up, with the reasons it was caught](.github/readme/receipt-130.png)
+![A flagged post opened up, with the reasons it was caught](.github/readme/receipt-140.png)
 
 ## Requirements
 
@@ -67,7 +68,7 @@ You know these posts. You've scrolled past thousands of them. You've liked a few
 - **Hustle Culture**: "5am club"
 - **Self Promotion**: "follow me for more"
 - **Sponsored**: #ad
-- **Hashtag Overload** (off to start): five or more
+- **Hashtag Overload**: five or more
 - **Emoji Overload**: five or more
 - **Humble Brag** (off to start): "humbled to announce"
 
@@ -77,9 +78,15 @@ Best of all, you can mute people. It happens to everyone: the same dozen account
 
 ## Make it yours
 
-Click the pig in Chrome's toolbar for quick settings: pause the filter, choose how flagged posts appear, switch categories on and off, and hover the **i** next to any category to see what it catches. Everything else lives in Settings.
+Click the pig in your toolbar and set **Filter Sensitivity**:
 
-![Slop Filter settings: Categories, Trusted People and Activity](.github/readme/settings-130.png)
+- **Light** hides clichés like "let that sink in" and posts begging for likes or follows.
+- **Balanced** adds "comment YES and I'll send it" posts and hashtag pileups. New installs start here.
+- **Strict** adds "excited to announce" posts and three or more emoji. Some good posts will get hidden.
+
+Change any category in Settings and a fourth choice, **Custom**, keeps your own mix, so you can try another level and come back to it.
+
+![Slop Filter settings: Filters, People and Activity](.github/readme/settings-140.png)
 
 ## Private by design
 

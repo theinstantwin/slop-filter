@@ -136,7 +136,7 @@ const LEVELS = {
   strict: { on: STRICT, counts: { emojiOverload: 3, hashtagOverload: 3 },
     hint: 'Adds “excited to announce” posts and 3+ emoji. Some good posts will get hidden.' },
 };
-const CUSTOM_HINT = 'Custom. You’re using your own mix.';
+const CUSTOM_HINT = 'Your own mix of filters.';
 const LEVELED = new Set(STRICT); // every category a level controls
 
 /**
@@ -152,8 +152,12 @@ function levelOf(settings) {
   return match ? match[0] : 'custom';
 }
 
-/** Switches to a level. A custom mix is remembered first, so trying a level never loses it. */
+/**
+ * Switches to a level. A custom mix is remembered first, so trying a level never
+ * loses it; 'custom' puts that mix back.
+ */
 function applyLevel(settings, name) {
+  if (name === 'custom') return restoreMix(settings);
   const level = LEVELS[name];
   const next = clone(settings);
   if (!level) return next;
@@ -547,7 +551,7 @@ async function save(settings) {
 
 Object.assign(typeof module !== 'undefined' ? module.exports : (globalThis.SlopFilter ||= {}), {
     STORAGE_KEY, DEFAULTS, THRESHOLD_MIN, THRESHOLD_MAX, clampThreshold, migrate, upgradeToV2,
-    LEVELS, CUSTOM_HINT, levelOf, applyLevel, restoreMix,
+    LEVELS, CUSTOM_HINT, levelOf, applyLevel,
     setRuleOn, mute, unmute,
     allowAuthor, unallowAuthor,
     setHidePromoted, setHideBoosted,

@@ -13,17 +13,15 @@
   </header>
 
   <section class="sec">
-    <h2>How much to filter</h2>
-    <div class="seg" role="radiogroup" aria-label="How much to filter">
+    <h2>Filter Sensitivity</h2>
+    <div class="seg" role="radiogroup" aria-label="Filter Sensitivity">
       <label class="seg-opt"><input type="radio" name="level" value="light"><span>Light</span></label>
       <label class="seg-opt"><input type="radio" name="level" value="balanced"><span>Balanced</span></label>
       <label class="seg-opt"><input type="radio" name="level" value="strict"><span>Strict</span></label>
+      <label class="seg-opt" id="level-custom" hidden><input type="radio" name="level" value="custom"><span>Custom</span></label>
     </div>
     <p class="hint" id="level-hint"></p>
-    <div class="level-links">
-      <button type="button" class="link" id="customize">Customize</button>
-      <button type="button" class="link" id="level-back" hidden>Back to my mix</button>
-    </div>
+    <button type="button" class="link" id="customize">Customize</button>
   </section>
 
   <section class="sec">
@@ -55,6 +53,14 @@
       <button type="button" class="link" id="open-settings">Open Settings</button>
     </span>
   </footer>
+  <div class="credit">
+    <span>built by <a href="https://mattdesiena.com/" target="_blank" rel="noopener">matt desiena</a></span>
+    <span class="credit-links">
+      <a href="https://github.com/theinstantwin/slop-filter" target="_blank" rel="noopener">github</a>
+      <span class="pipe" aria-hidden="true">|</span>
+      <a href="https://github.com/theinstantwin/slop-filter/issues/new" target="_blank" rel="noopener">report a bug</a>
+    </span>
+  </div>
 
   <script src="filters.js"></script>
   <script src="storage.js"></script>

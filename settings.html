@@ -37,14 +37,14 @@
       <h2>Filters</h2>
 
       <div class="level">
-        <h3>How much to filter</h3>
-        <div class="seg" role="radiogroup" aria-label="How much to filter">
+        <h3>Filter Sensitivity</h3>
+        <div class="seg" role="radiogroup" aria-label="Filter Sensitivity">
           <label class="seg-opt"><input type="radio" name="level" value="light"><span>Light</span></label>
           <label class="seg-opt"><input type="radio" name="level" value="balanced"><span>Balanced</span></label>
           <label class="seg-opt"><input type="radio" name="level" value="strict"><span>Strict</span></label>
+          <label class="seg-opt" id="level-custom" hidden><input type="radio" name="level" value="custom"><span>Custom</span></label>
         </div>
-        <p><span id="level-hint" role="status"></span>
-          <button type="button" class="linkbtn" id="level-back" hidden>Back to my mix</button></p>
+        <p id="level-hint" role="status"></p>
       </div>
 
       <p class="sub">A post that contains any phrase in a category you have on gets flagged.</p>
@@ -185,6 +185,15 @@
 
       <div id="restore-preview"></div>
     </section>
+
+    <div class="credit">
+      <span>built by <a href="https://mattdesiena.com/" target="_blank" rel="noopener">matt desiena</a></span>
+      <span class="credit-links">
+        <a href="https://github.com/theinstantwin/slop-filter" target="_blank" rel="noopener">github</a>
+        <span class="pipe" aria-hidden="true">|</span>
+        <a href="https://github.com/theinstantwin/slop-filter/issues/new" target="_blank" rel="noopener">report a bug</a>
+      </span>
+    </div>
   </main>
 </div>
 

@@ -83,12 +83,12 @@ function renderFooter(doc, version) {
   if (v) v.textContent = version ? `v${version}` : '';
 }
 
-/** Selects the level the settings add up to; nothing is selected for a custom mix. */
+/** Selects the level the settings add up to; Custom shows only once the reader has a mix. */
 function renderLevel(doc, settings) {
   const level = pf.levelOf(settings);
   doc.querySelectorAll('input[name="level"]').forEach(r => { r.checked = r.value === level; });
   doc.getElementById('level-hint').textContent = pf.LEVELS[level]?.hint || pf.CUSTOM_HINT;
-  doc.getElementById('level-back').hidden = level === 'custom' || !settings.customMix;
+  doc.getElementById('level-custom').hidden = level !== 'custom' && !settings.customMix;
 }
 
 /** Footer link to the Muted list, hidden while nobody is muted. */
@@ -186,11 +186,6 @@ async function initPopup(doc, api, now = Date.now()) {
       api.runtime.sendMessage({ type: 'sf-open-settings', panel }));
   }
 
-  doc.getElementById('level-back').addEventListener('click', async () => {
-    await update(pf.restoreMix);
-    renderLevel(doc, settings);
-    doc.getElementById('customize').focus(); // the clicked button is now hidden
-  });
 
   doc.addEventListener('change', async e => {
     if (e.target.name === 'flagmode') {

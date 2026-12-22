@@ -118,19 +118,20 @@ button{font-family:inherit}
 .sec h2{font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:10px}
 
 /* segmented control: a real radio group underneath. One highlight slides between
-   options (--i of --n), and fades out when none is selected. */
+   options (--i of --n). */
 .seg{--n:3;--i:0;position:relative;display:flex;background:var(--seg-bg);border-radius:8px;padding:3px}
 .seg:has(.seg-opt:nth-child(2):last-child){--n:2}
+.seg:has(.seg-opt:nth-child(4):not([hidden])){--n:4}
 .seg:has(.seg-opt:nth-child(2) input:checked){--i:1}
 .seg:has(.seg-opt:nth-child(3) input:checked){--i:2}
+.seg:has(.seg-opt:nth-child(4) input:checked){--i:3}
 .seg::before{
   content:"";position:absolute;top:3px;bottom:3px;left:3px;
   width:calc((100% - 6px)/var(--n));border-radius:6px;
   background:var(--seg-on);box-shadow:0 1px 2px rgba(0,0,0,.12);
   transform:translateX(calc(100%*var(--i)));
 }
-.seg:not(:has(input:checked))::before{opacity:0}
-.ready .seg::before{transition:transform .2s var(--ease),opacity .15s}
+.ready .seg::before{transition:transform .2s var(--ease),width .2s var(--ease)}
 .seg-opt{flex:1;position:relative;cursor:pointer}
 .seg-opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .seg-opt span{
@@ -142,7 +143,7 @@ button{font-family:inherit}
 .hint{font-size:12px;color:var(--ink3);margin-top:7px}
 
 #level-hint{min-height:35px} /* two lines, so the popup keeps its height between levels */
-.level-links{display:flex;gap:14px;margin-top:6px}
+#customize{margin-top:6px}
 
 /* promoted posts */
 .frow{display:flex;align-items:center;justify-content:space-between;font-size:13.5px}
@@ -185,3 +186,15 @@ button{font-family:inherit}
 .link{font-size:12px;font-weight:600;color:var(--blue);background:none;border:0;cursor:pointer;padding:0}
 .link:hover{text-decoration:underline}
 .link:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
+
+/* credit bar: its own dark gray, so it doesn't read as part of the controls */
+.credit{
+  display:flex;justify-content:space-between;padding:10px 18px;
+  background:#3A3835;color:#C9C6C0;font-size:12px;
+}
+.credit-links{display:flex;gap:8px}
+.pipe{color:#8A8680}
+.credit a{color:#F1EFEB;text-decoration:underline;text-decoration-color:#8A8680;text-underline-offset:3px}
+.credit a:hover{text-decoration-color:currentColor}
+.credit a:focus-visible{outline:2px solid #F1EFEB;outline-offset:2px;border-radius:2px}
+@media (prefers-color-scheme:dark){.credit{background:#111010}}
