@@ -147,7 +147,7 @@ async function initPopup(doc, api, now = Date.now()) {
   const update = (fn) => {
     queue = queue.then(async () => {
       const fresh = await pf.load();
-      const stale = JSON.stringify(fresh) !== JSON.stringify(settings);
+      const stale = !pf.sameSettings(fresh, settings);
       settings = fn(fresh);
       await pf.save(settings);
       if (stale) applySettings(doc, settings);
@@ -160,7 +160,7 @@ async function initPopup(doc, api, now = Date.now()) {
     api.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !changes[pf.STORAGE_KEY]) return;
       const next = changes[pf.STORAGE_KEY].newValue;
-      if (!next || JSON.stringify(next) === JSON.stringify(settings)) return;
+      if (!next || pf.sameSettings(next, settings)) return;
       settings = pf.migrate(next);
       applySettings(doc, settings);
       paint(Date.now());

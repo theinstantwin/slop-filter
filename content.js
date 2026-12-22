@@ -268,12 +268,12 @@ async function init() {
 /**
  * Settings changed somewhere: the popover, the settings page, a restore, or a
  * notice in another LinkedIn tab. This tab's own saves come back through here
- * too and are skipped, so a stepper click doesn't rebuild the notice twice.
+ * too and are skipped: re-judging would remove the Undo card a mute just showed.
  */
 function onStorageChanged(changes, area) {
   if (area !== 'local' || !changes[sf.STORAGE_KEY]) return;
   const next = changes[sf.STORAGE_KEY].newValue;
-  if (!next || JSON.stringify(next) === JSON.stringify(settings)) return;
+  if (!next || sf.sameSettings(next, settings)) return;
   applySettings(sf.migrate(next));
 }
 

@@ -549,6 +549,18 @@ async function save(settings) {
   await chrome.storage.local.set({ [STORAGE_KEY]: settings });
 }
 
+/**
+ * True when two settings objects hold the same values. Ignores key order:
+ * Chrome hands stored objects back with their keys sorted.
+ * @param {any} a @param {any} b @returns {boolean}
+ */
+function sameSettings(a, b) {
+  const sorted = o => JSON.stringify(o, (_, v) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]]))
+    : v));
+  return sorted(a) === sorted(b);
+}
+
 Object.assign(typeof module !== 'undefined' ? module.exports : (globalThis.SlopFilter ||= {}), {
     STORAGE_KEY, DEFAULTS, THRESHOLD_MIN, THRESHOLD_MAX, clampThreshold, migrate, upgradeToV2,
     LEVELS, CUSTOM_HINT, levelOf, applyLevel,
@@ -557,5 +569,5 @@ Object.assign(typeof module !== 'undefined' ? module.exports : (globalThis.SlopF
     setHidePromoted, setHideBoosted,
     setCategoryOn, setThreshold, setCategoryDef, addRule, removeRule, restoreRule,
     upsertCustomCategory, deleteCategory,
-    load, save,
+    load, save, sameSettings,
 });
