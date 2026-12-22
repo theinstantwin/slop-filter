@@ -29,10 +29,9 @@
 
 ## Features
 
-- **Say goodbye to noise.** All the AI and human slop disappears, and what you want to see comes back into the feed.
-- **On-device analysis.** Every post is read right in your browser. Open a flagged one and it lists exactly why it was caught, with a link to that rule in Settings.
-- **Ultimate personalization.** Edit any phrase, build your own categories, and choose whose posts always come through.
-- **Resurface what's valuable.** With the slop out of the way, real updates from the people you know stand out again.
+- **Folds away the slop.** Flagged posts collapse, or stay visible with a notice. You choose.
+- **Shows its work.** Open a flagged post to see exactly why it was caught, with a link to that rule in Settings.
+- **Yours to tune.** Edit any phrase, build your own categories, and choose whose posts always come through.
 - **Pause anytime.** One switch in the toolbar popup turns the filter off and back on. The pig goes to sleep while it's paused.
 - **Nothing leaves your browser.** No account, no tracking, no AI, no server.
 
@@ -72,19 +71,19 @@ You know these posts. You've scrolled past thousands of them. You've liked a few
 - **Emoji Overload**: five or more
 - **Humble Brag** (off to start): "humbled to announce"
 
-Every setting is yours to change. Add phrases, switch off the ones you don't mind without deleting them, or build a category of your own. Switch categories on and off, and decide how many of those obnoxious emoji a post gets before it's flagged. Hover the Emoji or Hashtag tag on any flagged post to change that number right there.
+Add phrases, switch off the ones you don't mind, or build a category of your own. Hover the Emoji or Hashtag tag on any flagged post to change its limit right there.
 
 Best of all, you can mute people. It happens to everyone: the same dozen accounts posting and commenting on each other until they're all your feed shows you. Hover the pig on one of their flagged posts, hit Mute, and their posts stop showing up. Changed your mind? Undo is right there, and Settings keeps the full list.
 
 ## Make it yours
 
-Click the pig in Chrome's toolbar for quick settings: pause the filter, choose whether flagged posts collapse or stay visible with a notice, switch categories on and off, and hover the **i** next to any category to see what it catches. Everything else lives in Settings.
+Click the pig in Chrome's toolbar for quick settings: pause the filter, choose how flagged posts appear, switch categories on and off, and hover the **i** next to any category to see what it catches. Everything else lives in Settings.
 
 ![Slop Filter settings: Categories, Trusted People and Activity](.github/readme/settings-130.png)
 
 ## Private by design
 
-Nothing leaves your browser. No account, no analytics, no server, no network requests. Your settings live in Chrome's own extension storage.
+Slop Filter makes no network requests. Your settings live in Chrome's own extension storage.
 
 It asks Chrome for two permissions: `storage`, to remember your settings, and access to linkedin.com, to read the feed. That's the full list.
 
