@@ -109,18 +109,27 @@ function onSettingsChanged(changes, area, doc = document) {
   if (area !== 'local' || !changes[st.STORAGE_KEY]) return;
   const next = changes[st.STORAGE_KEY].newValue;
   if (!next || JSON.stringify(next) === JSON.stringify(st.settings)) return;
+  const before = sansSwitches(st.settings);
   st.settings = st.migrate(next);
-  renderAll(doc);
+  if (sansSwitches(st.settings) === before) syncSwitches(doc);
+  else renderAll(doc);
   runTry(doc);
 }
 
+/** Everything a level change leaves alone, for telling one apart from a wider edit. */
+function sansSwitches(settings) {
+  return JSON.stringify({ ...settings, customMix: null,
+    categories: settings.categories.map(c => ({ ...c, on: null, threshold: null })) });
+}
+
 function renderAll(doc) {
+  renderLevel(doc);
   renderCats(doc);
   renderMutes(doc);
   renderTrusted(doc);
   renderStats(doc);
   renderPromoted(doc);
-  renderLabs(doc);
+  renderSponsored(doc);
   renderBackup();
 }
 

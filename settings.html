@@ -35,6 +35,18 @@
   <main class="opt-main">
     <section class="panel on" id="panel-filters">
       <h2>Filters</h2>
+
+      <div class="level">
+        <h3>How much to filter</h3>
+        <div class="seg" role="radiogroup" aria-label="How much to filter">
+          <label class="seg-opt"><input type="radio" name="level" value="light"><span>Light</span></label>
+          <label class="seg-opt"><input type="radio" name="level" value="balanced"><span>Balanced</span></label>
+          <label class="seg-opt"><input type="radio" name="level" value="strict"><span>Strict</span></label>
+        </div>
+        <p><span id="level-hint" role="status"></span>
+          <button type="button" class="linkbtn" id="level-back" hidden>Back to my mix</button></p>
+      </div>
+
       <p class="sub">A post that contains any phrase in a category you have on gets flagged.</p>
 
       <div class="addrow">
@@ -79,12 +91,6 @@
           </div>
         </section>
         <div id="sponsored-row"></div>
-      </section>
-
-      <section class="group" id="group-labs">
-        <h3>Labs</h3>
-        <p class="sub">Broader patterns that may catch more than you want. Off by default.</p>
-        <div id="labs-rows"></div>
       </section>
 
       <div class="tryblock">

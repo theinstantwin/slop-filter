@@ -29,6 +29,7 @@
  * @property {boolean} [labs]         hardcoded regex, see LABS_PATTERNS
  * @property {boolean} [custom]
  */
+/** @typedef {Record<string, { on: boolean, threshold?: number }>} Mix built-in category id to its state */
 /**
  * @typedef {object} Settings
  * @property {number} schema
@@ -42,6 +43,7 @@
  * @property {boolean} paused
  * @property {boolean} noticeHintSeen
  * @property {string[]} addedRules       "<catId>:<rule>" keys already applied
+ * @property {Mix} [customMix]           the reader's own mix, kept while a level is on
  * @property {Record<string, boolean>} [filters]     pre-schema-2 only
  * @property {Record<string, number>} [thresholds]   pre-schema-2 only
  */
@@ -113,6 +115,82 @@ function clampThreshold(n, fallback = THRESHOLD_MIN) {
   const num = Number(n);
   if (!Number.isFinite(num)) return fallback;
   return Math.max(THRESHOLD_MIN, Math.min(THRESHOLD_MAX, Math.round(num)));
+}
+
+const LIGHT = ['aiSlop', 'fakeInsight', 'engagementBait', 'hustleCulture', 'sponsored',
+  'selfPromotion', 'emojiOverload'];
+const BALANCED = [...LIGHT, 'followVerbAlternation', 'commentReplyGating', 'hashtagOverload'];
+const STRICT = [...BALANCED, 'humbleBrag'];
+
+/**
+ * Filter levels, mildest first. Each accepts more risk of hiding a good post
+ * than the one before. A level sets only the switches and counts of built-in
+ * categories; phrases, custom categories and people are never touched.
+ * @type {Record<string, { on: string[], counts: Record<string, number>, hint: string }>}
+ */
+const LEVELS = {
+  light: { on: LIGHT, counts: { emojiOverload: 7 },
+    hint: 'Hides clichés like “let that sink in” and posts begging for likes or follows.' },
+  balanced: { on: BALANCED, counts: { emojiOverload: 5, hashtagOverload: 5 },
+    hint: 'Recommended. Adds “comment YES and I’ll send it” posts and hashtag pileups.' },
+  strict: { on: STRICT, counts: { emojiOverload: 3, hashtagOverload: 3 },
+    hint: 'Adds “excited to announce” posts and 3+ emoji. Some good posts will get hidden.' },
+};
+const CUSTOM_HINT = 'Custom. You’re using your own mix.';
+const LEVELED = new Set(STRICT); // every category a level controls
+
+/**
+ * The level the switches and counts add up to, or 'custom'. Derived, not
+ * stored, so it can't disagree with the switches. The count of a category
+ * that's off doesn't matter.
+ * @param {Settings} settings @returns {string}
+ */
+function levelOf(settings) {
+  const cats = settings.categories.filter(c => LEVELED.has(c.id));
+  const match = Object.entries(LEVELS).find(([, level]) => cats.every(c =>
+    c.on === level.on.includes(c.id) && (!c.on || !c.counting || c.threshold === level.counts[c.id])));
+  return match ? match[0] : 'custom';
+}
+
+/** Switches to a level. A custom mix is remembered first, so trying a level never loses it. */
+function applyLevel(settings, name) {
+  const level = LEVELS[name];
+  const next = clone(settings);
+  if (!level) return next;
+  const cats = next.categories.filter(c => LEVELED.has(c.id));
+  if (levelOf(settings) === 'custom') {
+    next.customMix = Object.fromEntries(cats.map(c =>
+      [c.id, c.counting ? { on: c.on, threshold: c.threshold } : { on: c.on }]));
+  }
+  for (const c of cats) {
+    c.on = level.on.includes(c.id);
+    if (c.counting && level.counts[c.id]) c.threshold = level.counts[c.id];
+  }
+  return next;
+}
+
+/** Puts back the mix applyLevel remembered. */
+function restoreMix(settings) {
+  const next = clone(settings);
+  for (const c of next.categories) {
+    const was = LEVELED.has(c.id) && next.customMix?.[c.id];
+    if (!was) continue;
+    c.on = was.on;
+    if (c.counting) c.threshold = clampThreshold(was.threshold, c.threshold);
+  }
+  return next;
+}
+
+/** @param {any} mix @returns {Mix | undefined} */
+function normalizeMix(mix) {
+  if (!mix || typeof mix !== 'object') return undefined;
+  const out = {};
+  for (const id of LEVELED) {
+    const m = mix[id];
+    if (!m || typeof m !== 'object') continue;
+    out[id] = 'threshold' in m ? { on: !!m.on, threshold: clampThreshold(m.threshold, 5) } : { on: !!m.on };
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 const DEFAULTS = buildDefaults(_SEED);
@@ -265,6 +343,7 @@ function upgradeToV2(stored, SEED = _SEED) {
     }
   }
 
+  const customMix = normalizeMix(stored.customMix);
   return {
     schema: 2,
     flagMode: (stored.flagMode === 'label' || stored.flagMode === 'collapse') ? stored.flagMode : 'collapse',
@@ -277,6 +356,7 @@ function upgradeToV2(stored, SEED = _SEED) {
     paused: stored.paused === true,
     noticeHintSeen: stored.noticeHintSeen === true,
     addedRules,
+    ...(customMix && { customMix }),
   };
 }
 
@@ -301,7 +381,11 @@ function migrate(stored = {}, SEED = _SEED) {
   }
   stage1.filters = rawFilters;
   stage1.thresholds = stored.thresholds || {};
-  return upgradeToV2(stage1, SEED);
+  // background.js names a starting level on a new install. An empty blob means
+  // an existing user who never changed anything, so they keep the seed defaults.
+  const settings = applyLevel(upgradeToV2(stage1, SEED), stored.startLevel);
+  delete settings.customMix; // the seed defaults aren't a mix the reader made
+  return settings;
 }
 
 function nextCustomId(categories) {
@@ -463,6 +547,7 @@ async function save(settings) {
 
 Object.assign(typeof module !== 'undefined' ? module.exports : (globalThis.SlopFilter ||= {}), {
     STORAGE_KEY, DEFAULTS, THRESHOLD_MIN, THRESHOLD_MAX, clampThreshold, migrate, upgradeToV2,
+    LEVELS, CUSTOM_HINT, levelOf, applyLevel, restoreMix,
     setRuleOn, mute, unmute,
     allowAuthor, unallowAuthor,
     setHidePromoted, setHideBoosted,

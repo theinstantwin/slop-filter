@@ -25,10 +25,17 @@ if (typeof chrome !== 'undefined' && chrome.storage) {
       verEl.textContent = 'v' + chrome.runtime.getManifest().version;
     }
 
+    // One category starts open, to show that each holds phrases to edit. A link
+    // to a category opens only that one.
+    if (!parseSettingsHash(location.hash).cat) st.catOpen.add(st.settings.categories[0]?.id);
+
     renderAll(document);
+    // Lay out once first, so controls don't animate into their starting state.
+    void document.body.offsetWidth;
+    document.body.classList.add('ready');
     wireCategoriesPanel(document);
     wirePromotedPanel(document);
-    wireLabsPanel(document);
+    wirePatternRows(document);
     wireTrustedAdd(document);
     wireBackupPanel(document);
 

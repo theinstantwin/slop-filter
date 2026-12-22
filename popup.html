@@ -13,6 +13,20 @@
   </header>
 
   <section class="sec">
+    <h2>How much to filter</h2>
+    <div class="seg" role="radiogroup" aria-label="How much to filter">
+      <label class="seg-opt"><input type="radio" name="level" value="light"><span>Light</span></label>
+      <label class="seg-opt"><input type="radio" name="level" value="balanced"><span>Balanced</span></label>
+      <label class="seg-opt"><input type="radio" name="level" value="strict"><span>Strict</span></label>
+    </div>
+    <p class="hint" id="level-hint"></p>
+    <div class="level-links">
+      <button type="button" class="link" id="customize">Customize</button>
+      <button type="button" class="link" id="level-back" hidden>Back to my mix</button>
+    </div>
+  </section>
+
+  <section class="sec">
     <h2>When a post is flagged</h2>
     <div class="seg" role="radiogroup" aria-label="When a post is flagged">
       <label class="seg-opt"><input type="radio" name="flagmode" value="collapse"><span>Collapse it</span></label>
@@ -21,7 +35,18 @@
     <p class="hint" id="flag-hint"></p>
   </section>
 
-  <section class="sec"><h2>Filters</h2><div id="filters"></div></section>
+  <!-- Promoted posts are hidden with no notice in the feed, so this row is where
+       the reader learns it's happening. -->
+  <section class="sec">
+    <div class="frow">
+      <div class="frow-n">Hide promoted posts
+        <button type="button" class="info"
+          data-tip="Posts a company paid to put in your feed. Hidden with no notice."
+          aria-label="About promoted posts: posts a company paid to put in your feed. Hidden with no notice.">i</button>
+      </div>
+      <label class="sw"><input type="checkbox" id="promoted" aria-label="Hide promoted posts"><span></span></label>
+    </div>
+  </section>
 
   <footer class="foot">
     <span class="ver" id="version"></span>

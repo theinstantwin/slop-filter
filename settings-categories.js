@@ -1,5 +1,5 @@
 /**
- * Options page, Filters panel: categories, paid posts and Labs. A classic script
+ * Options page, Filters panel: level, categories and paid posts. A classic script
  * loaded after settings.js, so `st`, `el` and the other panels' functions are
  * page globals (under Node, settings.js publishes them on globalThis first).
  *
@@ -56,7 +56,10 @@ function wireTopAdd(doc) {
 function renderCats(doc) {
   const host = doc.getElementById('cats');
   host.textContent = '';
-  for (const cat of st.settings.categories.filter(c => !c.labs)) host.appendChild(renderCat(doc, cat));
+  for (const cat of st.settings.categories) {
+    if (cat.id === 'sponsored') continue; // sits with the paid posts
+    host.appendChild(cat.labs ? renderPatternRow(cat) : renderCat(doc, cat));
+  }
   // The unsaved draft renders last, where a stored new category would land.
   if (st.newCatDraft) host.appendChild(renderCat(doc, st.newCatDraft, { draft: true }));
   syncAddCats(doc);
@@ -224,6 +227,7 @@ function renderCat(doc, cat, { draft = false } = {}) {
   sw.querySelector('input').addEventListener('change', async e => {
     st.settings = st.setCategoryOn(st.settings, cat.id, e.target.checked);
     wrap.classList.toggle('off', !e.target.checked);
+    renderLevel(doc);
     await st.persist();
     runTry(doc);
   });
@@ -265,8 +269,8 @@ function renderCat(doc, cat, { draft = false } = {}) {
       const current = st.settings.categories.find(c => c.id === cat.id).threshold;
       st.settings = st.setThreshold(st.settings, cat.id, st.clampThreshold(current + Number(b.dataset.step)));
       const updated = st.settings.categories.find(c => c.id === cat.id);
-      thr.querySelector('.val').textContent = updated.threshold + '+';
-      wrap.querySelector('.cat-meta .n').textContent = `${updated.threshold}+ ${updated.unit}`;
+      syncCount(wrap, updated);
+      renderLevel(doc);
       await st.persist();
       // The sidebar's "Saved" may be off-screen, so confirm here too.
       saved.classList.add('on');
@@ -476,56 +480,93 @@ function runTry(doc) {
   }
 }
 
+/** Selects the level the switches add up to; nothing is selected for a custom mix. */
+function renderLevel(doc) {
+  const level = st.levelOf(st.settings);
+  doc.querySelectorAll('input[name="level"]').forEach(r => { r.checked = r.value === level; });
+  doc.getElementById('level-hint').textContent = st.LEVELS[level]?.hint || st.CUSTOM_HINT;
+  doc.getElementById('level-back').hidden = level === 'custom' || !st.settings.customMix;
+}
+
+function syncCount(row, cat) {
+  row.querySelector('.thr .val').textContent = `${cat.threshold}+`;
+  row.querySelector('.cat-meta .n').textContent = `${cat.threshold}+ ${cat.unit}`;
+}
+
+/** Updates switches and counts in the existing rows, so they animate and keep focus. */
+function syncSwitches(doc) {
+  for (const row of doc.querySelectorAll('#panel-filters [data-cat]')) {
+    const cat = st.settings.categories.find(c => c.id === row.dataset.cat);
+    if (!cat) continue; // the unsaved draft
+    row.querySelector('.sw input').checked = cat.on;
+    row.classList.toggle('off', !cat.on);
+    if (cat.counting) syncCount(row, cat);
+  }
+  renderLevel(doc);
+}
+
+function wireLevel(doc) {
+  const change = async next => {
+    st.settings = next;
+    syncSwitches(doc);
+    await st.persist();
+    runTry(doc);
+  };
+  doc.querySelectorAll('input[name="level"]').forEach(r =>
+    r.addEventListener('change', () => change(st.applyLevel(st.settings, r.value))));
+  doc.getElementById('level-back').addEventListener('click', () => {
+    change(st.restoreMix(st.settings));
+    doc.querySelector('input[name="level"]').focus(); // the clicked button is now hidden
+  });
+}
+
 function wireCategoriesPanel(doc) {
+  wireLevel(doc);
   wireTopAdd(doc);
   wireNewCategory(doc);
   doc.getElementById('try').addEventListener('input', () => runTry(doc));
   runTry(doc);
 }
 
-/**
- * One toggle row per category with `labs: true` (no rules array; the pattern is
- * in filters.js LABS_PATTERNS). Sponsored is one of them but on by default and
- * not experimental, so it sits with the paid posts instead of under Labs.
- * Toggles use the same setCategoryOn path as any other category.
- */
-function renderLabs(doc) {
-  const host = doc.getElementById('labs-rows');
-  const paidHost = doc.getElementById('sponsored-row');
-  host.textContent = '';
-  paidHost.textContent = '';
-  for (const cat of st.settings.categories.filter(c => c.labs)) {
-    const wrap = el('section', 'cat static' + (cat.on ? '' : ' off'));
-    wrap.dataset.cat = cat.id;
+/** A switch-only row for a `labs: true` category: its pattern is fixed, so there are no phrases to open. */
+function renderPatternRow(cat) {
+  const wrap = el('section', 'cat static' + (cat.on ? '' : ' off'));
+  wrap.dataset.cat = cat.id;
 
-    const head = el('div', 'cat-head');
-    const id = el('div', 'cat-id');
-    id.appendChild(el('div', 'cat-name', cat.name));
-    id.appendChild(el('div', 'cat-def', cat.def));
-    head.appendChild(id);
+  const head = el('div', 'cat-head');
+  const id = el('div', 'cat-id');
+  id.appendChild(el('div', 'cat-name', cat.name));
+  id.appendChild(el('div', 'cat-def', cat.def));
+  head.appendChild(id);
 
-    const label = el('label', 'sw');
-    const box = el('input');
-    box.type = 'checkbox';
-    box.checked = cat.on;
-    box.setAttribute('aria-label', cat.name);
-    box.dataset.labsToggle = cat.id;
-    label.appendChild(box);
-    label.appendChild(el('span'));
-    head.appendChild(label);
+  const label = el('label', 'sw');
+  const box = el('input');
+  box.type = 'checkbox';
+  box.checked = cat.on;
+  box.setAttribute('aria-label', cat.name);
+  box.dataset.patternToggle = cat.id;
+  label.appendChild(box);
+  label.appendChild(el('span'));
+  head.appendChild(label);
 
-    wrap.appendChild(head);
-    (cat.id === 'sponsored' ? paidHost : host).appendChild(wrap);
-  }
+  wrap.appendChild(head);
+  return wrap;
 }
 
-function wireLabsPanel(doc) {
+function renderSponsored(doc) {
+  const cat = st.settings.categories.find(c => c.id === 'sponsored');
+  doc.getElementById('sponsored-row').replaceChildren(...(cat ? [renderPatternRow(cat)] : []));
+}
+
+function wirePatternRows(doc) {
   doc.getElementById('panel-filters').addEventListener('change', async e => {
-    const id = e.target.dataset.labsToggle;
+    const id = e.target.dataset.patternToggle;
     if (!id) return;
     st.settings = st.setCategoryOn(st.settings, id, e.target.checked);
     e.target.closest('.cat').classList.toggle('off', !e.target.checked);
+    renderLevel(doc);
     await st.persist();
+    runTry(doc);
   });
 }
 
@@ -558,6 +599,6 @@ function wirePromotedPanel(doc) {
 if (typeof module !== 'undefined') {
   Object.assign(module.exports, {
     renderCats, renderCat, renderRule, renderRemovedRule, wireCategoriesPanel, runTry,
-    renderPromoted, wirePromotedPanel, renderLabs, wireLabsPanel
+    renderLevel, syncSwitches, renderPromoted, wirePromotedPanel, renderSponsored, wirePatternRows
   });
 }

@@ -6,6 +6,7 @@
   --bg: #FDFCFA;
   --bg-subtle: #F4F2EE;
   --bg-sink: #EFEDE9;
+  --seg-on: #FDFCFA;
   --border: #E5E3DE;        /* decorative rules only */
   --border-strong: #8d8a85; /* control outlines, 3:1 on --bg */
   --text: #1d1d1f;
@@ -27,6 +28,7 @@
   --fs-small: 12px;
   --r-sm: 4px;
   --r: 6px;
+  --ease: cubic-bezier(.2, 0, 0, 1); /* fast start, soft stop */
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
@@ -36,6 +38,7 @@
     --bg: #1D1C1B;
     --bg-subtle: #262523;
     --bg-sink: #171615;
+    --seg-on: #3E3B38;
     --border: #383633;
     --border-strong: #77746F;
     --text: #F1EFEB;
@@ -148,6 +151,40 @@ input[type=text]:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
+/* ---- filter level: same control as the popup ---- */
+.level { margin: 16px 0 28px; }
+.level h3 { margin: 0 0 8px; font-size: var(--fs-group); font-weight: 600; }
+.level p { margin: 8px 0 0; min-height: 18px; font-size: var(--fs-small); line-height: 1.5; color: var(--text-2); }
+.seg {
+  --n: 3; --i: 0;
+  position: relative; display: flex; max-width: 360px; padding: 3px;
+  background: var(--bg-sink); border-radius: 8px;
+}
+.seg:has(.seg-opt:nth-child(2) input:checked) { --i: 1; }
+.seg:has(.seg-opt:nth-child(3) input:checked) { --i: 2; }
+.seg::before {
+  content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px;
+  width: calc((100% - 6px) / var(--n)); border-radius: 6px;
+  background: var(--seg-on); box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  transform: translateX(calc(100% * var(--i)));
+}
+.seg:not(:has(input:checked))::before { opacity: 0; }
+.ready .seg::before { transition: transform .2s var(--ease), opacity .15s; }
+.seg-opt { flex: 1; position: relative; }
+.seg-opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.seg-opt span {
+  display: block; padding: 7px 0; border-radius: 6px; text-align: center;
+  font-weight: 600; color: var(--text-2); transition: color .15s;
+}
+.seg-opt input:checked + span { color: var(--accent); }
+.seg-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.linkbtn {
+  margin-left: 6px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 var(--fs-small) var(--sans); color: var(--accent);
+}
+.linkbtn:hover { text-decoration: underline; }
+.linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
 /* ---- top add row: one field, category picked from a dropdown ---- */
 .addrow {
   display: flex; gap: 8px; align-items: center;
@@ -175,8 +212,7 @@ input[type=text]:focus-visible, textarea:focus-visible, select:focus-visible {
 .caret {
   width: 12px; height: 12px; flex: none; margin-left: 2px;
   color: var(--text-3); opacity: .65;
-  /* Overshoots 90 degrees slightly, then settles. */
-  transition: transform .34s cubic-bezier(.34, 1.4, .5, 1), opacity .18s ease-out;
+  transition: transform .2s var(--ease), opacity .18s ease-out;
 }
 .cat-head:hover .caret { opacity: 1; }
 .cat.open .caret { transform: rotate(90deg); opacity: 1; }
@@ -243,11 +279,11 @@ input[type=text].name-inline {
 .sw input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .sw span {
   position: absolute; inset: 0; background: var(--border-strong);
-  border-radius: 999px; transition: background .15s; pointer-events: none;
+  border-radius: 999px; transition: background .18s var(--ease); pointer-events: none;
 }
 .sw span::after {
   content: ''; position: absolute; width: 14px; height: 14px; left: 2px; top: 2px;
-  background: #fff; border-radius: 50%; transition: transform .15s;
+  background: #fff; border-radius: 50%; transition: transform .18s var(--ease);
 }
 .sw input:checked + span { background: var(--accent); }
 .sw input:checked + span::after { transform: translateX(12px); }
@@ -269,25 +305,30 @@ input[type=text].name-inline {
 .cat.static .cat-head:hover { background: none; }
 .cat.static:first-of-type { border-top: 1px solid var(--border); }
 
-/* Accordion body. height:auto can't animate, so the row is a 0fr to 1fr grid
-   that eases to the content's real height. The inner div owns overflow:hidden
-   and the padding, so the padding collapses too. */
-.cat-body {
-  display: grid; grid-template-rows: minmax(0, 0fr);
-  overflow: hidden;
-  /* Ease-out-expo: most of the distance is covered early, which feels more
-     responsive than the default ease-out. */
-  transition: grid-template-rows .34s cubic-bezier(.16, 1, .3, 1);
-}
-/* max-content, not 1fr: 1fr distributes free space, and an auto-height parent
-   has none, so it would clip after the first line. overflow:hidden must be on
-   this grid, not the inner item, which would report zero height to the grid. */
-.cat.open .cat-body { grid-template-rows: minmax(0, max-content); }
+/* Built-in patterns have no phrases to open; indented to line up with the rows
+   that have an arrow. */
+#cats .cat.static .cat-head { padding-left: 28px; }
 
-.cat-body-inner { min-height: 0; padding: 0 4px 18px 26px; }
+/* Accordion body. height:auto can't animate, so the row is a grid easing from
+   0fr to 1fr. Both ends must be fr: a browser can't interpolate fr to
+   max-content and snaps instead. Hidden while closed, so Tab skips the phrases. */
+.cat-body {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows .18s var(--ease), visibility 0s .18s;
+}
+.cat.open .cat-body {
+  grid-template-rows: 1fr; visibility: visible;
+  transition: grid-template-rows .22s var(--ease), visibility 0s;
+}
+
+/* Bottom padding sits on the last child: on this box it would hold the closed
+   row open. */
+.cat-body-inner { min-height: 0; overflow: hidden; padding: 0 4px 0 26px; }
+.cat-body-inner > :last-child { padding-bottom: 18px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cat-body, .caret { transition: none; }
+  .cat-body, .cat.open .cat-body, .caret, .sw span, .sw span::after,
+  .ready .seg::before, .seg-opt span { transition: none; }
 }
 
 /* padding, not margin: margins collapse out of the animated grid row */

@@ -47,6 +47,8 @@ function onInstalledHandler(details) {
         sfMeta: {
           installedAt: Date.now(),
         },
+        // migrate() in storage.js expands this into full settings.
+        [SETTINGS_KEY]: { startLevel: 'balanced' },
       });
     }
   }
