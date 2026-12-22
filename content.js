@@ -123,7 +123,9 @@ let reopen = null;
 
 /** Replaces the post's notice with a fresh one. */
 function renderNotice(post, matches, author, collapsed) {
-  post.querySelector('[data-sf-notice]')?.remove();
+  const old = post.querySelector('[data-sf-notice]');
+  const toggleFocused = !!old?.shadowRoot?.activeElement?.dataset.toggle;
+  old?.remove();
   let showHint = false;
   if (settings && !settings.noticeHintSeen && author) {
     if (!hintPost || hintPost === post || !hintPost.isConnected || hintPost.dataset.sfFlagged !== 'true') {
@@ -148,6 +150,9 @@ function renderNotice(post, matches, author, collapsed) {
   });
   post.insertBefore(notice, post.firstChild);
   if (mine) { notice.sfRestore?.(); reopen = null; }
+  // A rebuild destroys the pressed button; without this, keyboard users restart
+  // from the top of the page.
+  if (toggleFocused) notice.shadowRoot.querySelector('[data-toggle]').focus({ preventScroll: true });
 }
 
 // The only mute path (the pig popover's Mute link). The originating post swaps

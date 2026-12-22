@@ -1,5 +1,5 @@
 /**
- * Options page, Categories, Labs and Promoted content panels. A classic script
+ * Options page, Filters panel: categories, paid posts and Labs. A classic script
  * loaded after settings.js, so `st`, `el` and the other panels' functions are
  * page globals (under Node, settings.js publishes them on globalThis first).
  *
@@ -392,15 +392,49 @@ function renderRule(doc, cat, txt) {
   } else {
     const x = el('button', 'rule-x', '×');
     x.setAttribute('aria-label', 'Remove "' + txt + '"');
-    x.addEventListener('click', async () => {
+    x.addEventListener('click', async e => {
+      const live = st.settings.categories.find(c => c.id === cat.id);
+      const index = live.rules.indexOf(txt);
+      const wasOff = (live.off || []).includes(txt);
       st.settings = st.removeRule(st.settings, cat.id, txt);
       await st.persist();
-      r.remove();
+      const chip = renderRemovedRule(doc, cat, txt, index, wasOff);
+      r.replaceWith(chip);
+      if (e.detail === 0) chip.querySelector('button').focus(); // pressed by keyboard
       runTry(doc);
     });
     r.appendChild(x);
   }
   return r;
+}
+
+/** Stands in for a deleted phrase for six seconds, offering Undo. The delete is already saved. */
+function renderRemovedRule(doc, cat, txt, index, wasOff) {
+  const chip = el('div', 'rule removed');
+  chip.setAttribute('role', 'status');
+  chip.appendChild(el('span', 'rule-text', 'Removed'));
+  const undo = el('button', 'cat-action', 'Undo');
+  undo.type = 'button';
+  undo.setAttribute('aria-label', `Undo removing "${txt}"`);
+  undo.addEventListener('click', async e => {
+    clearTimeout(timer);
+    st.settings = st.restoreRule(st.settings, cat.id, txt, index, wasOff);
+    await st.persist();
+    const live = st.settings.categories.find(c => c.id === cat.id) || cat;
+    const back = renderRule(doc, live, txt);
+    chip.replaceWith(back);
+    if (e.detail === 0) back.querySelector('input').focus();
+    runTry(doc);
+  });
+  chip.appendChild(undo);
+
+  // Never pull the button out from under keyboard focus; wait until it leaves.
+  const timer = setTimeout(() => {
+    if (doc.activeElement === undo) undo.addEventListener('blur', () => chip.remove(), { once: true });
+    else chip.remove();
+  }, 6000);
+  /** @type {any} */ (timer).unref?.(); // Node tests only
+  return chip;
 }
 
 // Starts a draft category and opens the inline editor on its name. Storage is
@@ -450,13 +484,16 @@ function wireCategoriesPanel(doc) {
 }
 
 /**
- * Labs panel: one toggle row per category with `labs: true` (no rules array;
- * the pattern is in filters.js LABS_PATTERNS). Toggles use the same
- * setCategoryOn path as any other category.
+ * One toggle row per category with `labs: true` (no rules array; the pattern is
+ * in filters.js LABS_PATTERNS). Sponsored is one of them but on by default and
+ * not experimental, so it sits with the paid posts instead of under Labs.
+ * Toggles use the same setCategoryOn path as any other category.
  */
 function renderLabs(doc) {
   const host = doc.getElementById('labs-rows');
+  const paidHost = doc.getElementById('sponsored-row');
   host.textContent = '';
+  paidHost.textContent = '';
   for (const cat of st.settings.categories.filter(c => c.labs)) {
     const wrap = el('section', 'cat static' + (cat.on ? '' : ' off'));
     wrap.dataset.cat = cat.id;
@@ -478,12 +515,12 @@ function renderLabs(doc) {
     head.appendChild(label);
 
     wrap.appendChild(head);
-    host.appendChild(wrap);
+    (cat.id === 'sponsored' ? paidHost : host).appendChild(wrap);
   }
 }
 
 function wireLabsPanel(doc) {
-  doc.getElementById('labs-rows').addEventListener('change', async e => {
+  doc.getElementById('panel-filters').addEventListener('change', async e => {
     const id = e.target.dataset.labsToggle;
     if (!id) return;
     st.settings = st.setCategoryOn(st.settings, id, e.target.checked);
@@ -493,7 +530,7 @@ function wireLabsPanel(doc) {
 }
 
 /**
- * Promoted content panel. The two rows are static markup in settings.html;
+ * Promoted and boosted posts. The two rows are static markup in settings.html;
  * this only syncs hidePromoted/hideBoosted to the checkboxes and back.
  */
 function renderPromoted(doc) {
@@ -520,7 +557,7 @@ function wirePromotedPanel(doc) {
 
 if (typeof module !== 'undefined') {
   Object.assign(module.exports, {
-    renderCats, renderCat, renderRule, wireCategoriesPanel, runTry,
+    renderCats, renderCat, renderRule, renderRemovedRule, wireCategoriesPanel, runTry,
     renderPromoted, wirePromotedPanel, renderLabs, wireLabsPanel
   });
 }

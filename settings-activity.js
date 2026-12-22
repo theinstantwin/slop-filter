@@ -85,37 +85,73 @@ function activityModel(counters, categories) {
   return { byCategory, byPhrase };
 }
 
-/** Draws the By-category bars and By-phrase rows from activityModel. */
-function renderStats(doc) {
+const PHRASES_SHOWN = 10; // the long tail of one-off catches waits behind "Show all"
+
+/** Draws the headline, By-category bars and By-phrase rows from activityModel. */
+function renderStats(doc, { all = false } = {}) {
   const model = activityModel(st.counters, st.settings.categories);
-  const max = model.byCategory[0]?.caught || 1;
+  const { byCategory, byPhrase } = model;
+  const max = byCategory[0]?.caught || 1;
+  const empty = !byCategory.length && !byPhrase.length;
+  doc.getElementById('stats-empty').hidden = !empty;
+  doc.getElementById('stats').hidden = empty;
+  doc.getElementById('phrase-head').hidden = !byPhrase.length;
+
+  // Category totals leave out phrases that no longer belong to a category.
+  const sum = rows => rows.reduce((n, r) => n + r.caught, 0);
+  const total = sum(byCategory) + sum(byPhrase.filter(p => p.categoryName === '(removed)'));
+  doc.getElementById('hero-total').textContent = total.toLocaleString();
+  const top = byPhrase[0];
+  doc.getElementById('hero-top').hidden = !top;
+  if (top) {
+    doc.getElementById('hero-phrase').textContent = `“${top.phrase}”`;
+    doc.getElementById('hero-phrase-cap').textContent =
+      `is your most-caught phrase, ${top.caught.toLocaleString()} time${top.caught === 1 ? '' : 's'}`;
+  }
 
   const chost = doc.getElementById('cat-stats');
   chost.textContent = '';
-  for (const c of model.byCategory) {
+  for (const c of byCategory) {
     const row = el('div', 'cstat');
     row.appendChild(el('div', 'cstat-name', c.name));
     const track = el('div', 'cstat-track');
     const bar = el('div', 'cstat-bar');
-    bar.style.width = Math.min(100, c.caught / max * 100) + '%';
-    track.appendChild(bar);
+    // Leave room for the count, or only the longest bar shrinks and the scale lies.
+    bar.style.width = `calc((100% - 56px) * ${c.caught / max})`;
+    track.append(bar, el('span', 'cstat-n', c.caught.toLocaleString()));
     row.appendChild(track);
-    row.appendChild(el('span', 'cstat-n', String(c.caught)));
     chost.appendChild(row);
   }
 
   const phost = doc.getElementById('phrase-stats');
   phost.textContent = '';
-  for (const p of model.byPhrase) {
-    const row = el('div', 'pstat' + (p.misfiring ? ' misfiring' : ''));
-    row.appendChild(el('div', 'pstat-phrase', p.phrase));
-    if (p.misfiring) {
-      row.appendChild(el('span', 'pstat-warn', `read past ${p.readPast}× — probably too broad`));
+  for (const p of all ? byPhrase : byPhrase.slice(0, PHRASES_SHOWN)) phost.appendChild(renderPhraseStat(doc, p));
+
+  const more = doc.getElementById('phrase-more');
+  more.hidden = all || byPhrase.length <= PHRASES_SHOWN;
+  more.textContent = `Show all ${byPhrase.length} phrases`;
+  more.onclick = () => renderStats(doc, { all: true });
+}
+
+function renderPhraseStat(doc, p) {
+  const row = el('div', 'pstat');
+  const main = el('div', 'pstat-main');
+  main.appendChild(el('div', 'pstat-phrase', `“${p.phrase}”`));
+  if (p.misfiring) {
+    const note = el('div', 'pstat-note', `You opened ${p.readPast} of these ${p.caught} posts anyway. `);
+    const cat = st.settings.categories.find(c => c.name === p.categoryName);
+    if (cat) {
+      const review = el('button', 'pstat-review', 'Too broad?');
+      review.type = 'button';
+      review.setAttribute('aria-label', `Review “${p.phrase}” in Filters`);
+      review.addEventListener('click', () =>
+        applyHash(doc, '#' + new URLSearchParams({ cat: cat.id, phrase: p.phrase })));
+      note.appendChild(review);
     }
-    row.appendChild(el('span', 'pstat-cat', p.categoryName));
-    row.appendChild(el('span', 'pstat-n', String(p.caught)));
-    phost.appendChild(row);
+    main.appendChild(note);
   }
+  row.append(main, el('span', 'pstat-cat', p.categoryName), el('span', 'pstat-n', p.caught.toLocaleString()));
+  return row;
 }
 
 if (typeof module !== 'undefined') {

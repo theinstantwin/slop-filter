@@ -410,6 +410,15 @@ function removeRule(settings, id, text) {
   return next;
 }
 
+/** Undoes removeRule: puts the phrase back at its old position, on or off as it was. */
+function restoreRule(settings, id, text, index, wasOff) {
+  const next = clone(settings);
+  const cat = next.categories.find(c => c.id === id);
+  if (!cat || !cat.rules || cat.rules.includes(text)) return next;
+  cat.rules.splice(index, 0, text);
+  return wasOff ? setRuleOn(next, id, text, false) : next;
+}
+
 /** Creates a custom category, or renames and redefines an existing one by id. */
 function upsertCustomCategory(settings, { id, name, def }) {
   const next = clone(settings);
@@ -457,7 +466,7 @@ Object.assign(typeof module !== 'undefined' ? module.exports : (globalThis.SlopF
     setRuleOn, mute, unmute,
     allowAuthor, unallowAuthor,
     setHidePromoted, setHideBoosted,
-    setCategoryOn, setThreshold, setCategoryDef, addRule, removeRule,
+    setCategoryOn, setThreshold, setCategoryDef, addRule, removeRule, restoreRule,
     upsertCustomCategory, deleteCategory,
     load, save,
 });

@@ -52,7 +52,7 @@ function onInstalledHandler(details) {
   }
 }
 
-// Builds the Settings URL hash for a deep link: the Muted people panel or a
+// Builds the Settings URL hash for a deep link: a panel or a
 // category, optionally with one phrase. Content scripts can't call chrome.tabs
 // and openOptionsPage can't carry a #hash, so the worker opens the page itself.
 //   {panel:'muted'}            -> settings.html#panel=muted

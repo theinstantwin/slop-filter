@@ -2,22 +2,46 @@
    or black), LinkedIn blue for switches, the selected mode and links. The
    header pig is the status: awake, reacting, or asleep. */
 :root{
+  color-scheme:light dark;
   --band:#F4F2EE;
   --body:#FDFCFA;
   --ink:#1d1d1f;
   --ink2:#5c5c66;
-  --ink3:#77777f;
+  --ink3:#686870;
   --line:#EBE9E5;
   --band-line:#E0DFDC;
+  --ctl-line:#d9d6d0;
   --blue:#0A66C2;
-  --off:#c8c6c2;
+  --off:#8d8a85;   /* 3:1 on --body, so an off switch still reads as a control */
   --seg-bg:#EFEDE9;
   --seg-on:#FDFCFA;
   --pig-grey:#9C9A96;
+  --tip:#1d1d1f;
+  --tip-ink:#FBFAF8;
   --li-font:-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,
             "Helvetica Neue",Arial,sans-serif;
 }
+@media (prefers-color-scheme:dark){
+  :root{
+    --band:#262523;
+    --body:#1D1C1B;
+    --ink:#F1EFEB;
+    --ink2:#B5B2AC;
+    --ink3:#9F9C96;
+    --line:#32302E;
+    --band-line:#383633;
+    --ctl-line:#4A4744;
+    --blue:#71B7FB;
+    --off:#77746F;
+    --seg-bg:#2B2927;
+    --seg-on:#3E3B38;
+    --tip:#F1EFEB;
+    --tip-ink:#1D1C1B;
+  }
+  .wm{filter:invert(1) grayscale(1)} /* the wordmark PNG is dark ink */
+}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 body{
   width:360px;
@@ -113,7 +137,7 @@ button{font-family:inherit}
 .info::after{
   content:attr(data-tip);position:absolute;left:-8px;bottom:calc(100% + 7px);z-index:10;
   width:max-content;max-width:230px;padding:7px 10px;border-radius:8px;
-  background:#1d1d1f;color:#FBFAF8;font:400 12px/1.45 var(--li-font);font-style:normal;text-align:left;white-space:normal;
+  background:var(--tip);color:var(--tip-ink);font:400 12px/1.45 var(--li-font);font-style:normal;text-align:left;white-space:normal;
   box-shadow:0 4px 14px rgba(0,0,0,.15);pointer-events:none;
   opacity:0;transform:translateY(2px);transition:opacity .12s ease .15s,transform .12s ease .15s;
 }
@@ -121,7 +145,7 @@ button{font-family:inherit}
 .thr{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3)}
 .thr button{
   display:inline-grid;place-items:center;width:20px;height:20px;
-  border:1px solid #d9d6d0;border-radius:5px;background:none;
+  border:1px solid var(--ctl-line);border-radius:5px;background:none;
   color:var(--ink2);font-size:13px;line-height:1;cursor:pointer;
 }
 .thr button:hover{background:var(--seg-bg)}
@@ -131,10 +155,8 @@ button{font-family:inherit}
 .frow:has(input:not(:checked)) .thr{opacity:.45;pointer-events:none}
 .frow:has(input:not(:checked)) .frow-n{color:var(--ink3)}
 
-/* switch with a visible On / Off label */
-.sw{position:relative;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;cursor:pointer}
-.sw::before{content:"Off";color:#8a8a92;min-width:18px;text-align:right}
-.sw:has(input:checked)::before{content:"On";color:var(--blue)}
+/* switch: position and color carry the state */
+.sw{position:relative;display:flex;align-items:center;cursor:pointer}
 .sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
 .sw span{
   position:relative;display:inline-block;width:30px;height:18px;border-radius:999px;
@@ -148,19 +170,17 @@ button{font-family:inherit}
 .sw input:checked+span::after{transform:translateX(12px)}
 .sw input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
 
-/* muted */
-.mrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13.5px}
-.mrow button{
-  font-size:12px;font-weight:600;color:var(--blue);
-  background:none;border:0;cursor:pointer;padding:0;
+@media (prefers-color-scheme:dark){ /* white on the light blue is under 3:1 */
+  .sw input:checked+span::after,.hsw-track input:checked+i::after{background:#1D1C1B}
 }
-.mrow button:hover{text-decoration:underline}
-.empty{font-size:13px;color:var(--ink3)}
 
 /* footer */
 .foot{
   display:flex;align-items:center;justify-content:space-between;
-  padding:12px 18px;font-size:12px;color:#8a8a92;
+  padding:12px 18px;font-size:12px;color:var(--ink3);
+  /* Chrome caps popups at 600px; with many custom categories the list scrolls
+     under the footer instead of pushing Open Settings out of view. */
+  position:sticky;bottom:0;background:var(--body);z-index:5;
 }
 .links{display:flex;gap:14px}
 .link{font-size:12px;font-weight:600;color:var(--blue);background:none;border:0;cursor:pointer;padding:0}

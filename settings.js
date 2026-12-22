@@ -23,7 +23,7 @@ function wirePanelSwitching(doc) {
 }
 
 /* Parses the deep-link hash the notice opens:
-     settings.html#panel=muted
+     settings.html#panel=<a nav panel, or a group within one, e.g. muted>
      settings.html#cat=<categoryId>[&phrase=<rule text>]
    A bare #muted also works. applyHash then switches panel, expands the
    category, and highlights the phrase chip (or the threshold for a counting
@@ -40,10 +40,14 @@ function parseSettingsHash(hash) {
   return out;
 }
 
+/** Opens a nav panel, or the panel holding the named group (#group-<id>), scrolled to it. */
 function showPanel(doc, id) {
-  const btn = [...doc.querySelectorAll('.navitem')].find(b => b.dataset.panel === id);
+  const group = doc.getElementById('group-' + id);
+  const panelId = group ? group.closest('.panel').id.slice('panel-'.length) : id;
+  const btn = [...doc.querySelectorAll('.navitem')].find(b => b.dataset.panel === panelId);
   if (!btn) return false;
   btn.click();
+  group?.scrollIntoView?.({ block: 'start' });
   return true;
 }
 
@@ -65,8 +69,11 @@ function applyHash(doc, hash) {
   if (!h.cat) return false;
   const cat = st.settings?.categories.find(c => c.id === h.cat);
   if (!cat) return false;
-  if (cat.labs) return showPanel(doc, 'labs');
-  showPanel(doc, 'categories');
+  showPanel(doc, 'filters');
+  if (cat.labs) {
+    highlight(doc, [...doc.querySelectorAll('[data-cat]')].find(n => n.dataset.cat === cat.id));
+    return true;
+  }
   st.catOpen.add(cat.id);
   renderCats(doc);
   const node = [...doc.querySelectorAll('[data-cat]')].find(n => n.dataset.cat === cat.id);

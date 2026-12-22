@@ -56,7 +56,7 @@ const NOTICE_CSS = `
   color:#9E1B0B; background:rgba(198,45,24,.10);
   border-radius:3px; padding:3px 7px;
 }
-.chip .n { font-variant-numeric:tabular-nums; opacity:.75; margin-left:4px; }
+.chip .n { font-variant-numeric:tabular-nums; opacity:.9; margin-left:4px; }
 /* LinkedIn's action blue, darkened for AA on the wash, so the affordance is
    already familiar. */
 .toggle {
@@ -96,7 +96,7 @@ const NOTICE_CSS = `
    "Change in Settings" can sit at the right edge. */
 .why .tx { flex:1; display:list-item; list-style:disc; margin-left:16px; }
 .why .tx::marker { color:#B0281A; }
-.why .dim { color:rgba(0,0,0,.5); }
+.why .dim { color:rgba(0,0,0,.62); }
 .why .blocked { margin:0 0 6px; }
 .q {
   font-family:"SF Mono",ui-monospace,Menlo,monospace;
@@ -104,7 +104,7 @@ const NOTICE_CSS = `
 }
 .chg {
   flex:none; background:none; border:0; padding:2px 0; cursor:pointer;
-  font:inherit; font-size:12px; color:rgba(0,0,0,.5); white-space:nowrap;
+  font:inherit; font-size:12px; color:rgba(0,0,0,.62); white-space:nowrap;
 }
 .chg u { text-decoration:underline; text-underline-offset:2px; }
 .chg:hover, .chg:focus-visible { color:#0A66C2; }
@@ -149,7 +149,7 @@ const NOTICE_CSS = `
   font-size:12.5px; line-height:1.45; color:rgba(0,0,0,.75);
   font-weight:400; text-transform:none; letter-spacing:0;
 }
-.hint .link { color:rgba(0,0,0,.5); display:inline; padding:0; font-weight:500; }
+.hint .link { color:rgba(0,0,0,.62); display:inline; padding:0; font-weight:500; }
 .anchor[data-trigger-pig] [data-trigger] { border-radius:50%; display:block; }
 .anchor[data-trigger-pig][data-open="true"] [data-trigger] { box-shadow:0 0 0 3px #EFCFC8; }
 .anchor[data-open="true"] > .chip { background:#E6BAB1; }
@@ -365,6 +365,7 @@ function buildNotice({ matches, author, collapsed = true, bodyHidden = false, sh
 
   const toggle = mkEl('button', 'toggle', collapsed ? 'Show post' : 'Hide post');
   toggle.dataset.toggle = 'true';
+  toggle.setAttribute('aria-expanded', String(!collapsed));
   bar.appendChild(toggle);
 
   const TAG_GAP = 5;

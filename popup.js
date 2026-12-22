@@ -1,6 +1,6 @@
 /**
  * Toolbar popup: pause switch, per-category toggles and thresholds, flag mode,
- * muted list. Every change re-reads storage and applies one transform, so
+ * link to the muted list. Every change re-reads storage and applies one transform, so
  * edits made in Settings meanwhile are not overwritten.
  * popup.html loads filters.js and storage.js first (globalThis.SlopFilter, or
  * required under Node); `pf` is the only top-level name added for them.
@@ -83,6 +83,39 @@ function renderFooter(doc, version) {
   if (v) v.textContent = version ? `v${version}` : '';
 }
 
+const PROMOTED = 'promoted'; // data-toggle value for the row that isn't a category
+
+/** Row name plus an info mark showing `def`. A CSS tooltip, because title is slow to appear. */
+function makeName(doc, name, def) {
+  const main = doc.createElement('div');
+  main.className = 'frow-m';
+  const nameEl = doc.createElement('div');
+  nameEl.className = 'frow-n';
+  nameEl.textContent = name;
+  if (def) {
+    const info = doc.createElement('button');
+    info.type = 'button';
+    info.className = 'info';
+    info.textContent = 'i';
+    info.dataset.tip = def;
+    info.setAttribute('aria-label', `About ${name}: ${def}`);
+    nameEl.appendChild(info);
+  }
+  main.appendChild(nameEl);
+  return main;
+}
+
+function makeSwitch(doc, label, on, toggleId) {
+  const sw = doc.createElement('label');
+  sw.className = 'sw';
+  const checkbox = doc.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.dataset.toggle = toggleId;
+  checkbox.checked = on;
+  checkbox.setAttribute('aria-label', label);
+  sw.append(checkbox, doc.createElement('span'));
+  return sw;
+}
 
 function renderFilters(doc, settings) {
   const host = doc.getElementById('filters');
@@ -92,24 +125,7 @@ function renderFilters(doc, settings) {
     row.className = 'frow';
     row.dataset.filterRow = cat.id;
 
-    const main = doc.createElement('div');
-    main.className = 'frow-m';
-    const nameEl = doc.createElement('div');
-    nameEl.className = 'frow-n';
-    nameEl.textContent = cat.name;
-    // Info mark showing the category description (the text Settings shows,
-    // including edits). A CSS tooltip, because title is slow to appear.
-    if (cat.def) {
-      const info = doc.createElement('button');
-      info.type = 'button';
-      info.className = 'info';
-      info.textContent = 'i';
-      info.dataset.tip = cat.def;
-      info.setAttribute('aria-label', `About ${cat.name}: ${cat.def}`);
-      nameEl.appendChild(info);
-    }
-    main.appendChild(nameEl);
-    row.appendChild(main);
+    row.appendChild(makeName(doc, cat.name, cat.def));
 
     if (cat.counting) {
       const thr = doc.createElement('div');
@@ -136,52 +152,36 @@ function renderFilters(doc, settings) {
       row.appendChild(thr);
     }
 
-    const sw = doc.createElement('label');
-    sw.className = 'sw';
-    const checkbox = doc.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.dataset.toggle = cat.id;
-    checkbox.checked = !!cat.on;
-    checkbox.setAttribute('aria-label', cat.name);
-    sw.appendChild(checkbox);
-    sw.appendChild(doc.createElement('span'));
-    row.appendChild(sw);
-
+    row.appendChild(makeSwitch(doc, cat.name, !!cat.on, cat.id));
     host.appendChild(row);
   }
+
+  // Not a category: promoted posts are hidden with no notice in the feed, so
+  // this row is where the reader learns it's happening.
+  const row = doc.createElement('div');
+  row.className = 'frow';
+  row.append(
+    makeName(doc, 'Promoted posts', 'Posts a company paid to put in your feed. Hidden with no notice.'),
+    makeSwitch(doc, 'Hide promoted posts', settings.hidePromoted, PROMOTED));
+  host.appendChild(row);
 }
 
-function renderMutes(doc, settings) {
-  const host = doc.getElementById('mutes');
-  host.textContent = '';
-  if (!settings.mutedAuthors.length) {
-    const empty = doc.createElement('div');
-    empty.className = 'empty';
-    empty.textContent = 'No one yet. Hover the pig on a flagged post to mute someone.';
-    host.appendChild(empty);
-    return;
-  }
-  for (const author of settings.mutedAuthors) {
-    const row = doc.createElement('div');
-    row.className = 'mrow';
-    const name = doc.createElement('span');
-    name.textContent = author;
-    const btn = doc.createElement('button');
-    btn.dataset.unmute = author;
-    btn.textContent = 'Unmute';
-    row.append(name, btn);
-    host.appendChild(row);
-  }
+/** Footer link to the Muted list, hidden while nobody is muted. */
+function renderMutedLink(doc, settings) {
+  const link = doc.getElementById('open-muted');
+  const n = settings.mutedAuthors.length;
+  link.hidden = !n;
+  link.textContent = `Muted (${n})`;
 }
 
 /**
- * Redraws the whole popup from a settings blob: filter rows, muted list, flag
+ * Redraws the whole popup from a settings blob: filter rows, muted link, flag
  * mode radio and hint. Separate from initPopup so tests can call it without a
  * chrome global.
  */
 function applySettings(doc, settings) {
   renderFilters(doc, settings);
-  renderMutes(doc, settings);
+  renderMutedLink(doc, settings);
   doc.querySelector(`input[name="flagmode"][value="${settings.flagMode}"]`).checked = true;
   renderFlagHint(doc, settings.flagMode);
 }
@@ -251,6 +251,10 @@ async function initPopup(doc, api, now = Date.now()) {
   });
   doc.getElementById('open-settings').addEventListener('click', () => api.runtime.openOptionsPage());
 
+  // openOptionsPage can't carry a #hash, so the worker opens this one.
+  doc.getElementById('open-muted').addEventListener('click', () =>
+    api.runtime.sendMessage({ type: 'sf-open-settings', panel: 'muted' }));
+
   doc.addEventListener('change', async e => {
     if (e.target.name === 'flagmode') {
       const flagMode = e.target.value;
@@ -258,7 +262,7 @@ async function initPopup(doc, api, now = Date.now()) {
       await update(s => ({ ...s, flagMode }));
     }
     const id = e.target.dataset.toggle;
-    if (id) { const on = e.target.checked; await update(s => pf.setCategoryOn(s, id, on)); }
+    if (id) { const on = e.target.checked; await update(s => id === PROMOTED ? pf.setHidePromoted(s, on) : pf.setCategoryOn(s, id, on)); }
   });
 
   doc.addEventListener('click', async e => {
@@ -269,13 +273,11 @@ async function initPopup(doc, api, now = Date.now()) {
       await update(s => pf.setThreshold(s, id, s.categories.find(c => c.id === id).threshold + Number(step)));
       val.textContent = String(settings.categories.find(c => c.id === id).threshold);
     }
-    const author = e.target.dataset.unmute;
-    if (author) { await update(s => pf.unmute(s, author)); renderMutes(doc, settings); }
   });
 }
 
 if (typeof module !== 'undefined') {
-  Object.assign(module.exports, { renderFilters, renderMutes, applySettings, initPopup,
+  Object.assign(module.exports, { renderFilters, renderMutedLink, applySettings, initPopup,
     renderStatus, settleStatus, pigState, renderFlagHint, renderFooter,
     POPUP_PIG, LAST_CAUGHT_KEY: CAUGHT_KEY, CAUGHT_WINDOW_MS });
 }

@@ -1,14 +1,14 @@
 /**
- * Options page, Muted and Trusted People panels. A classic script loaded after
+ * Options page, People panel: the Muted and Trusted lists. A classic script loaded after
  * settings.js, so `st`, `el` and the other panels' functions are page globals
  * (under Node, settings.js publishes them on globalThis first).
  *
- * Both panels render from st.settings on every change (the array on screen is
+ * Both lists render from st.settings on every change (the array on screen is
  * the stored one) and persist through st.persist().
  */
 
 /**
- * Muted people panel. Removing a name swaps the row for "Unmuted / Undo" for
+ * Muted list. Removing a name swaps the row for "Unmuted / Undo" for
  * six seconds. That state is page-local; the unmute is already saved, and Undo
  * saves again.
  */
@@ -18,7 +18,7 @@ function renderMutes(doc) {
 
   if (!st.settings.mutedAuthors.length) {
     host.appendChild(el('p', 'placeholder',
-      'Nobody is muted. Hover the pig on a flagged post to mute its author.'));
+      'Nobody is muted.'));
     return;
   }
 
@@ -58,7 +58,7 @@ function renderMute(doc, name) {
 }
 
 /**
- * Trusted People panel. Mirrors the Muted panel, plus a text input and Add
+ * Trusted list. Mirrors the Muted list, plus a text input and Add
  * button, since nothing in the feed adds a Trusted entry.
  */
 function renderTrusted(doc) {
@@ -67,7 +67,7 @@ function renderTrusted(doc) {
 
   if (!st.settings.whitelistedAuthors.length) {
     host.appendChild(el('p', 'placeholder',
-      'Nobody is trusted yet. Type a name below to add one.'));
+      'Nobody is trusted yet.'));
     return;
   }
 
